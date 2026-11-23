@@ -23,6 +23,9 @@
                         <field name="membership_number"/>
                         <field name="email"/>
                         <field name="phone"/>
+                        <field name="user_id"
+                               groups="library_rental.group_library_librarian,base.group_system"
+                               options="{'no_create': True}"/>
                     </group>
                 </sheet>
             </form>
@@ -40,6 +43,7 @@
         name="Members"
         parent="menu_library_root"
         action="action_library_member"
+        groups="library_rental.group_library_librarian"
         sequence="30"
     />
 </odoo>

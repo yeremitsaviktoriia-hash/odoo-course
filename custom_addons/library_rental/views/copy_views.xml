@@ -38,6 +38,7 @@
         name="Copies"
         parent="menu_library_root"
         action="action_library_copy"
+        groups="library_rental.group_library_librarian"
         sequence="20"
     />
 </odoo>
