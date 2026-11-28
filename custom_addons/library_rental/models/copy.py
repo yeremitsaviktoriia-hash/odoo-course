@@ -1,6 +1,13 @@
 from odoo import fields, models
 
 
+COPY_CONDITIONS = [
+    ('new', 'Новий'),
+    ('good', 'Добрий'),
+    ('damaged', 'Пошкоджений'),
+]
+
+
 class LibraryCopy(models.Model):
     _name = 'library.copy'
     _description = 'Library Book Copy'
@@ -14,11 +21,7 @@ class LibraryCopy(models.Model):
     )
     inventory_number = fields.Char(required=True, string='Inventory Number')
     condition = fields.Selection(
-        [
-            ('new', 'Новий'),
-            ('good', 'Добрий'),
-            ('damaged', 'Пошкоджений'),
-        ],
+        COPY_CONDITIONS,
         default='good',
         string='Condition',
     )

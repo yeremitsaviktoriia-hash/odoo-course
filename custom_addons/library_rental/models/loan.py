@@ -28,7 +28,7 @@ class LibraryLoan(models.Model):
     )
     loan_date = fields.Date(default=fields.Date.context_today, string='Loan Date')
     due_date = fields.Date(compute='_compute_due_date', store=True, string='Due Date')
-    return_date = fields.Date(string='Return Date')
+    return_date = fields.Date(string='Return Date', readonly=True)
     fine_amount = fields.Float(
         compute='_compute_fine_amount', store=True, string='Fine (UAH)',
     )
@@ -41,6 +41,34 @@ class LibraryLoan(models.Model):
         string='State',
     )
     is_overdue = fields.Boolean(compute='_compute_is_overdue', string='Overdue')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        defaults = self.default_get(['state', 'return_date'])
+        today = fields.Date.context_today(self)
+        return super().create([
+            dict(vals, return_date=today)
+            if vals.get('state', defaults.get('state')) == 'returned'
+            and not vals.get('return_date', defaults.get('return_date'))
+            else vals
+            for vals in vals_list
+        ])
+
+    def write(self, vals):
+        if vals.get('state') != 'returned' or vals.get('return_date'):
+            return super().write(vals)
+
+        without_return_date = self.filtered(lambda loan: not loan.return_date)
+        if without_return_date:
+            super(LibraryLoan, without_return_date).write(
+                dict(vals, return_date=fields.Date.context_today(self))
+            )
+        remaining = self - without_return_date
+        if remaining:
+            return super(LibraryLoan, remaining).write({
+                field: value for field, value in vals.items() if field != 'return_date'
+            })
+        return True
 
     @api.depends('loan_date')
     def _compute_due_date(self):

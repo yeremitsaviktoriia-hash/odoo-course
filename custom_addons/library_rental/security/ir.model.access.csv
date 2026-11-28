@@ -7,3 +7,4 @@ access_library_book_reader,access.library.book.reader,model_library_book,group_l
 access_library_copy_reader,access.library.copy.reader,model_library_copy,group_library_reader,1,0,0,0
 access_library_member_reader,access.library.member.reader,model_library_member,group_library_reader,0,0,0,0
 access_library_loan_reader,access.library.loan.reader,model_library_loan,group_library_reader,1,0,0,0
+access_library_return_wizard_librarian,access.library.return.wizard.librarian,model_library_return_wizard,group_library_librarian,1,1,1,0
