@@ -1,7 +1,11 @@
+import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+
+
+_logger = logging.getLogger(__name__)
 
 
 class LibraryLoan(models.Model):
@@ -41,6 +45,27 @@ class LibraryLoan(models.Model):
         string='State',
     )
     is_overdue = fields.Boolean(compute='_compute_is_overdue', string='Overdue')
+
+    @api.model
+    def _cron_check_overdue_loans(self):
+        today = fields.Date.context_today(self.with_context(tz='Europe/Kyiv'))
+        overdue = self.search([
+            ('state', '=', 'active'),
+            ('due_date', '<', today),
+        ])
+        failed = 0
+        for loan in overdue:
+            try:
+                with self.env.cr.savepoint():
+                    _logger.info('Overdue library loan: id=%s, due_date=%s', loan.id, loan.due_date)
+            except Exception:
+                failed += 1
+                _logger.exception('Не вдалося обробити видачу %s', loan.id)
+
+        _logger.info(
+            'Library overdue loan check: %s processed, %s failed',
+            len(overdue) - failed, failed,
+        )
 
     @api.model_create_multi
     def create(self, vals_list):
